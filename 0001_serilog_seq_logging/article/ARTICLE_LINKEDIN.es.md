@@ -1,6 +1,6 @@
 # Cuando falla una consulta de código postal, registra datos que expliquen el resultado
 
-[Português (Brasil)](ARTICLE_LINKEDIN.md) · [English](ARTICLE_LINKEDIN.en.md) · [Español](ARTICLE_LINKEDIN.es.md)
+[Português (Brasil)](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.md) · [English](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.en.md) · [Español](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.es.md)
 
 «La solicitud falló» puede significar que el código era inválido, que no existía o que el servicio externo no respondió. El laboratorio de .NET que consulta ViaCEP asigna un resultado HTTP a cada caso y genera eventos que se pueden consultar.
 
@@ -18,7 +18,7 @@ Serilog registra propiedades junto al mensaje. En Seq puedes filtrar esas propie
 
 Docker Compose usa una entrada GELF para los registros de consola de la API. Al ejecutar la API directamente, el perfil activa el sink HTTP de Serilog. Prueba ambos recorridos cuando tu despliegue dependa de ellos. El transporte UDP del laboratorio puede perder eventos y una auditoría puede requerir otras garantías de entrega.
 
-Envía un código válido, uno malformado y uno bien formado que no exista. Compara el estado HTTP con las propiedades en Seq. Las pruebas locales simulan además fallos del proveedor y comprueban `502` y `504`. [Guía del laboratorio](../README.es.md) · [Artículo completo](ARTICLE.es.md)
+Envía un código válido, uno malformado y uno bien formado que no exista. Compara el estado HTTP con las propiedades en Seq. Las pruebas locales simulan además fallos del proveedor y comprueban `502` y `504`. [Guía del laboratorio](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/README.es.md) · [Artículo completo](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE.es.md)
 
 ## Show-Me-The-Code
 

@@ -15,7 +15,7 @@ O `202 Accepted` vem com um GUID. Esse recibo indica que o trabalho entrou no pr
 
 A figura mostra como interpretar uma tarefa inicial seguida de cinco envios concorrentes. A divisão entre `202` e `503` depende de quando o worker consegue retirar o primeiro item. Os testes reproduzem essa situação com o processador controlado.
 
-![Terminal com seis envios à API, três recibos com IDs e três respostas de fila cheia](../assets/01_fila_saturada.png)
+![Terminal com seis envios à API, três recibos com IDs e três respostas de fila cheia](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0005_filas_limitadas/assets/01_fila_saturada.png)
 
 A fila é local ao processo. Trabalhos que precisam sobreviver a uma reinicialização exigem armazenamento durável, e cada estado precisa acompanhar o identificador devolvido para o cliente.
 

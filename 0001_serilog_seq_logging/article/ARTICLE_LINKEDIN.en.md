@@ -1,6 +1,6 @@
 # When a postal code lookup fails, give the logs something to explain
 
-[Português (Brasil)](ARTICLE_LINKEDIN.md) · [English](ARTICLE_LINKEDIN.en.md) · [Español](ARTICLE_LINKEDIN.es.md)
+[Português (Brasil)](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.md) · [English](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.en.md) · [Español](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE_LINKEDIN.es.md)
 
 “Request failed” leaves a developer with three very different possibilities. The caller sent an invalid postal code, the service could not find it, or the upstream request failed. A .NET lab that calls ViaCEP turns each outcome into an HTTP contract and a queryable event.
 
@@ -18,7 +18,7 @@ Serilog message templates record properties alongside the message. Seq can filte
 
 Docker Compose uses a GELF input for the API’s console logs. Running the API directly enables the Serilog HTTP sink. Verify both paths if your environments use both. Keep the delivery requirements explicit when you depend on an audit record. The lab’s UDP path can lose events.
 
-Send a valid postal code, an invalid one, and a well-formed missing code, then look at the different status codes and properties. The local test suite simulates more upstream cases and checks `502` and `504` independently. [Lab guide](../README.en.md) · [Full article](ARTICLE.en.md)
+Send a valid postal code, an invalid one, and a well-formed missing code, then look at the different status codes and properties. The local test suite simulates more upstream cases and checks `502` and `504` independently. [Lab guide](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/README.en.md) · [Full article](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0001_serilog_seq_logging/article/ARTICLE.en.md)
 
 ## Show-Me-The-Code
 

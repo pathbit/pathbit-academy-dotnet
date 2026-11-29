@@ -13,7 +13,7 @@ Os dois contratos devolvem `200`. O corpo da v1 tem `"123.456.789-00"`. O da v2 
 
 O exemplo também consulta a v3 para mostrar como o serviço responde quando o cliente pede uma versão que ele ainda não oferece.
 
-![Execução com a v1 e a v2 ativas, formatos de document distintos e a v3 rejeitada](../assets/01_contratos_v1_v2.png)
+![Execução com a v1 e a v2 ativas, formatos de document distintos e a v3 rejeitada](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0002_versionamento_api/assets/01_contratos_v1_v2.png)
 
 O exercício ajuda a praticar uma migração completa. Leia primeiro os dois contratos. Teste o cliente antigo e o cliente novo. Combine a janela de migração e acompanhe quem ainda chama a rota que será removida.
 

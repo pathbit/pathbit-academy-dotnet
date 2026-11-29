@@ -15,7 +15,7 @@ curl -i -w '\n' http://localhost:19703/health/ready
 
 Na falha, `/health/live` devolve `200 Healthy` e `/health/ready` devolve `503 Unhealthy`. Execute `docker compose start dependency` e consulte a readiness de novo. Assim que a dependência aceitar conexões, ela volta a `200`.
 
-![Terminal com liveness estável e readiness mudando de 200 para 503 e de volta para 200](../assets/01_falha_e_recuperacao.png)
+![Terminal com liveness estável e readiness mudando de 200 para 503 e de volta para 200](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0003_liveness_readiness/assets/01_falha_e_recuperacao.png)
 
 No Kubernetes, as duas rotas podem ser ligadas a sondas separadas. A readiness define se o Pod pode receber tráfego. A liveness sinaliza se o contêiner precisa ser reiniciado. Antes de incluir uma integração na readiness, verifique se a falha dela realmente impede o Pod de atender ao tráfego esperado.
 

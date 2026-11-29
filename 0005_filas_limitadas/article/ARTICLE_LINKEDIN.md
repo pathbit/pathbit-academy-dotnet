@@ -16,7 +16,7 @@ O corpo `{"units":5}` pede uma tarefa de 1.250 milissegundos, porque o processad
 
 ## Show me the code
 
-A rota e o registro de dependências ficam no [Program.cs](../src/BoundedJobs.Api/Program.cs). A estrutura do canal fica em [JobQueue.cs](../src/BoundedJobs.Api/JobQueue.cs). O laço de consumo e o processador simulado ficam em [JobWorker.cs](../src/BoundedJobs.Api/JobWorker.cs).
+A rota e o registro de dependências ficam no [Program.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0005_filas_limitadas/src/BoundedJobs.Api/Program.cs). A estrutura do canal fica em [JobQueue.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0005_filas_limitadas/src/BoundedJobs.Api/JobQueue.cs). O laço de consumo e o processador simulado ficam em [JobWorker.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0005_filas_limitadas/src/BoundedJobs.Api/JobWorker.cs).
 
 O ASP.NET Core registra uma fila compartilhada no processo e inicia o consumidor junto com a aplicação. A mesma instância recebe chamadas simultâneas dos endpoints e alimenta o worker.
 
@@ -107,15 +107,15 @@ wait
 
 No ensaio registrado, três chamadas receberam um identificador e `202`. As outras três receberam `503` com o tipo de fila cheia. A imagem mostra os IDs e os campos do erro usados para identificar o cenário. Para ler os cabeçalhos de um caso individual, use `curl -i` em uma tentativa extra enquanto a fila estiver cheia.
 
-![Rajada de exemplo e significado das respostas 202 e 503](../assets/01_fila_saturada.png)
+![Rajada de exemplo e significado das respostas 202 e 503](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0005_filas_limitadas/assets/01_fila_saturada.png)
 
 Em seguida, procure os mesmos GUIDs pela mensagem `Completed job` no terminal da API. Aguarde o processamento e faça uma nova chamada com `units: 1`. Ela volta a receber `202` quando há vaga. A captura liga o recibo HTTP aos logs de conclusão e mostra o novo envio aceito.
 
-![Passos para acompanhar os IDs aceitos e enviar outro pedido quando houver vaga](../assets/02_worker_e_recuperacao.png)
+![Passos para acompanhar os IDs aceitos e enviar outro pedido quando houver vaga](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0005_filas_limitadas/assets/02_worker_e_recuperacao.png)
 
 ## Teste sem depender do tempo da máquina
 
-Na raiz do repositório, rode `dotnet test tests/BoundedJobs.Tests`. O [teste de contrato](../../tests/BoundedJobs.Tests/JobContracts.cs) substitui o processador simulado por um controlado pelo teste. A primeira tarefa sinaliza quando entrou no worker e fica bloqueada. Em seguida, duas chamadas preenchem o canal e uma quarta recebe `503`. O teste libera o processamento e confirma a ordem dos IDs admitidos. Assim a verificação de capacidade tem a condição inicial que a rajada do terminal só tenta aproximar.
+Na raiz do repositório, rode `dotnet test tests/BoundedJobs.Tests`. O [teste de contrato](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/tests/BoundedJobs.Tests/JobContracts.cs) substitui o processador simulado por um controlado pelo teste. A primeira tarefa sinaliza quando entrou no worker e fica bloqueada. Em seguida, duas chamadas preenchem o canal e uma quarta recebe `503`. O teste libera o processamento e confirma a ordem dos IDs admitidos. Assim a verificação de capacidade tem a condição inicial que a rajada do terminal só tenta aproximar.
 
 A suíte também injeta falha em um trabalho e confirma que o seguinte pode prosseguir. Em outro caso, a quantidade inválida recebe `400`. Para uma fila que sustenta trabalho de clientes, são três verificações úteis e independentes, capacidade, continuidade após erro e validação antes da admissão.
 
@@ -132,6 +132,6 @@ O canal e os trabalhos pendentes vivem na memória do processo. Se a API for rei
 
 Use o exemplo para decidir onde colocar o limite e como comunicar a saturação. O cenário mostra a fronteira entre admitir uma solicitação pelo HTTP e comprovar que o worker terminou.
 
-[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0005_filas_limitadas) · [Explore os testes](../../tests/BoundedJobs.Tests/)
+[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0005_filas_limitadas) · [Explore os testes](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/tests/BoundedJobs.Tests)
 
 Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

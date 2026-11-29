@@ -54,7 +54,6 @@ Depois de gerar requisições, confira no Seq se os eventos chegam com o `tag` `
 
 > Dica: ao executar `dotnet run`, o Serilog ativa o sink HTTP automaticamente (`Seq__UseHttpIngestion=true`), então o sidecar só é necessário dentro de containers.
 
-
 ### 🚀 2. Executar a API fora do container
 
 Na pasta do capítulo, mantenha apenas o Seq em execução pelo Compose.
@@ -133,7 +132,7 @@ Logs também são exibidos no console com formatação colorida e estruturada.
 ## 🛠️ Tecnologias Utilizadas
 
 | Tecnologia | Versão | Propósito |
-|------------|--------|-----------|
+| --- | --- | --- |
 | .NET | 10 LTS | Framework principal |
 | Serilog.AspNetCore / Serilog.Sinks.Seq | 10.0.0 / 9.0.0 | Logging estruturado |
 | Seq | - | Dashboard de logs |
@@ -173,7 +172,7 @@ Logs também são exibidos no console com formatação colorida e estruturada.
 ## 🎯 Endpoints Disponíveis
 
 | Método | Endpoint | Descrição |
-|--------|----------|-----------|
+| --- | --- | --- |
 | `GET` | `/` | Redireciona para Swagger UI |
 | `GET` | `/health` | Verificação de saúde do ASP.NET Core |
 | `GET` | `/api/cep/health` | Status exposto pelo controller de CEP |

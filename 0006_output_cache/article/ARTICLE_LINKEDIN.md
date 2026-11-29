@@ -32,11 +32,11 @@ curl -sS -w '\n' 'http://127.0.0.1:19806/about'
 
 Na execução abaixo, as duas leituras compactas devolvem `generation: 1`. A variante completa, o resumo e a rota institucional executam seus handlers e avançam o contador. Todos os dados do catálogo ainda têm revisão `1`. Se outra pessoa já usou o processo, compare a igualdade das duas gerações e a mudança entre variantes usando os números que você recebeu.
 
-![Terminal com dois GETs da visão brief reaproveitando a geração 1, seguidos pelas primeiras leituras de full, summary e about](../assets/01_hit_e_variantes.png)
+![Terminal com dois GETs da visão brief reaproveitando a geração 1, seguidos pelas primeiras leituras de full, summary e about](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0006_output_cache/assets/01_hit_e_variantes.png)
 
 ## Show me the code
 
-A política e os handlers ficam no [Program.cs](../src/CatalogCache.Api/Program.cs). A atualização do estado do produto e o contador de gerações ficam em [Catalog.cs](../src/CatalogCache.Api/Catalog.cs).
+A política e os handlers ficam no [Program.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0006_output_cache/src/CatalogCache.Api/Program.cs). A atualização do estado do produto e o contador de gerações ficam em [Catalog.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0006_output_cache/src/CatalogCache.Api/Catalog.cs).
 
 A política `catalog` associa prazo de validade, grupo de invalidação e fatores de variação. A chave do middleware considera o caminho e outros componentes da solicitação. Os dois métodos de variação adicionam a forma pedida em `view` e a revisão em uso.
 
@@ -66,7 +66,7 @@ app.UseOutputCache();
 
 O snapshot é importante quando duas requisições chegam juntas. Imagine que a requisição A pega o produto na revisão 1. Logo depois, uma escrita publica a revisão 2. A requisição A ainda pode concluir usando o estado que recebeu e até preencher uma entrada com a chave da revisão 1. Uma requisição B que começa depois da gravação pega a revisão 2 em `Features` e procura a chave da revisão 2. Como preço e revisão vêm juntos, A também evita produzir um corpo com preço novo associado a uma chave de revisão antiga.
 
-![Diagrama de duas leituras em torno da escrita, mostrando que cada geração usa uma chave com a sua revisão](../assets/03_revisao_em_concorrencia.png)
+![Diagrama de duas leituras em torno da escrita, mostrando que cada geração usa uma chave com a sua revisão](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0006_output_cache/assets/03_revisao_em_concorrencia.png)
 
 A gravação em `Catalog.ChangePrice` usa um lock para avançar a revisão e publicar um novo registro via `Volatile.Write`. A leitura via `Volatile.Read` vê o estado como uma referência única. Depois da atualização, o handler pede ao cache que remova a tag do catálogo. O trecho abaixo roda após validar o intervalo de preço.
 
@@ -93,11 +93,11 @@ curl -sS -w '\n' 'http://127.0.0.1:19806/about'
 
 Nas três respostas do catálogo, procure preço `12900`, revisão `2` e uma geração nova. Em `/about`, a geração continua igual à primeira leitura se a entrada ainda estiver no prazo. O preço e a revisão podem variar se você repetir a gravação várias vezes. Repita o `GET` da visão completa para verificar que a nova resposta agora também é reaproveitada.
 
-![Terminal com escrita de preço em 12900, catálogo na revisão 2 em três rotas e about com a mesma geração anterior](../assets/02_escrita_e_invalidacao.png)
+![Terminal com escrita de preço em 12900, catálogo na revisão 2 em três rotas e about com a mesma geração anterior](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0006_output_cache/assets/02_escrita_e_invalidacao.png)
 
 ## Verifique que cada mecanismo faz a parte esperada
 
-Na raiz do repositório, rode `dotnet test tests/CatalogCache.Tests`. O [arquivo de contratos](../../tests/CatalogCache.Tests/CacheContracts.cs) exercita as variantes, a mudança de preço, a limpeza por tag, a revisão e a validação.
+Na raiz do repositório, rode `dotnet test tests/CatalogCache.Tests`. O [arquivo de contratos](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/tests/CatalogCache.Tests/CacheContracts.cs) exercita as variantes, a mudança de preço, a limpeza por tag, a revisão e a validação.
 
 O teste de tag chama `EvictByTagAsync` diretamente, sem gravar um novo preço, e confirma que catálogo e resumo voltam a executar seus handlers com a mesma revisão. O teste da revisão altera o catálogo sem executar a invalidação e verifica se a nova consulta recebeu o estado atualizado. Esses dois experimentos mostram por observações diferentes a contribuição de cada mecanismo. Um preço inválido devolve `400` e a leitura anterior preserva a geração.
 
@@ -114,6 +114,6 @@ O laboratório usa Output Cache no servidor para respostas públicas. Antes de a
 
 Neste processo, o catálogo e o cache vivem em memória. Em um serviço com várias réplicas, defina de onde elas obtêm o estado e a revisão e como compartilham a invalidação. Compartilhar só a infraestrutura de cache ainda deixaria réplicas calculando chaves divergentes se cada uma mantivesse um preço local diferente.
 
-[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0006_output_cache) · [Explore os testes](../../tests/CatalogCache.Tests/)
+[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0006_output_cache) · [Explore os testes](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/tests/CatalogCache.Tests)
 
 Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

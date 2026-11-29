@@ -31,11 +31,11 @@ curl -si -w '\n' http://127.0.0.1:19804/reservations/preview \
 
 Os dois comandos enviam JSON. O sucesso devolve `application/json`. O erro retorna `application/problem+json` e inclui as duas chaves em `errors`. Na figura, o JSON de erro está resumido para deixar os campos de validação legíveis.
 
-![Terminal com reserva válida em 200 e SKU vazio com quantidade zero em 400, incluindo os campos do erro](../assets/01_reserva_e_validacao.png)
+![Terminal com reserva válida em 200 e SKU vazio com quantidade zero em 400, incluindo os campos do erro](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0004_problem_details/assets/01_reserva_e_validacao.png)
 
 ## Show me the code
 
-O [Program.cs](../src/ProblemDetails.Api/Program.cs) reúne o pipeline e as rotas. O registro `AddProblemDetails` disponibiliza o serviço do ASP.NET Core para gerar as respostas de problema. A personalização adiciona `traceId` usando a atividade da requisição ou, quando ela não está disponível, `HttpContext.TraceIdentifier`. Os dois middlewares cobrem casos que ficam fora do retorno explícito da rota.
+O [Program.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0004_problem_details/src/ProblemDetails.Api/Program.cs) reúne o pipeline e as rotas. O registro `AddProblemDetails` disponibiliza o serviço do ASP.NET Core para gerar as respostas de problema. A personalização adiciona `traceId` usando a atividade da requisição ou, quando ela não está disponível, `HttpContext.TraceIdentifier`. Os dois middlewares cobrem casos que ficam fora do retorno explícito da rota.
 
 ```csharp
 builder.Services.AddProblemDetails(options =>
@@ -110,7 +110,7 @@ curl -si -w '\n' http://127.0.0.1:19804/operations/fail
 
 A primeira resposta é explícita da rota de prévia. A segunda também vem dessa rota, com um campo extra. A terceira vem do middleware porque a rota executada lança uma `InvalidOperationException`. A exceção pode aparecer no diagnóstico do servidor, mas a resposta expõe o problema HTTP genérico e o identificador de correlação. O contrato dá ao suporte um ponto de partida quando os logs da aplicação também registram o identificador da requisição. Para verificar esse caso no laboratório, mantenha o terminal da API aberto e observe a exceção registrada depois de chamar a rota de simulação.
 
-![Terminal com produto ausente em 404, conflito em 409 e availableQuantity 2, e erro genérico 500 com traceId](../assets/02_estoque_e_falha.png)
+![Terminal com produto ausente em 404, conflito em 409 e availableQuantity 2, e erro genérico 500 com traceId](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0004_problem_details/assets/02_estoque_e_falha.png)
 
 A [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) define membros como `type`, `title`, `status`, `detail` e `instance`, além de extensões. Aqui, `traceId` e `availableQuantity` são extensões. A validação do ASP.NET Core acrescenta `errors`. Use o código da resposta HTTP para o tratamento geral, o tipo para o caso de negócio e valores estruturados para preencher a interface. Clientes genéricos devem tolerar extensões que ainda desconhecem.
 
@@ -129,6 +129,6 @@ O cabeçalho `Accept` do cliente participa da seleção do writer do ASP.NET Cor
 
 O estoque fixo permite reproduzir cada resposta. Em um sistema que grava a reserva, a disponibilidade precisa ser validada de novo no momento da gravação, pois outro pedido pode consumir as unidades entre a prévia e a confirmação. Esse é justamente o tipo de situação em que o contrato de conflito continua útil.
 
-[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0004_problem_details) · [Explore os testes](../../tests/ProblemDetails.Tests/)
+[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0004_problem_details) · [Explore os testes](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/tests/ProblemDetails.Tests)
 
 Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

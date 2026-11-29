@@ -301,6 +301,7 @@ O `ViaCepService` é onde a mágica acontece. Vamos logar cada cenário de forma
 Depois de executar algumas requisições, você pode usar o Seq para análises poderosas:
 
 ![Dashboard do Seq mostrando logs estruturados](../assets/01.png)
+
 *Figura 1. Interface principal do Seq com eventos de log da aplicação ViaCepLogger*
 
 **Consultas úteis:**
@@ -323,12 +324,15 @@ select StatusCode, count(*) from stream group by StatusCode
 ```
 
 ![Detalhes de um log estruturado no Seq](../assets/02.png)
+
 *Figura 2. Propriedades estruturadas de um evento de log*
 
 ![Query e filtro de logs no Seq](../assets/03.png)
+
 *Figura 3. Filtrando logs por StatusCode no Seq*
 
 ![Gráfico de agregação de logs](../assets/04.png)
+
 *Figura 4. Visualização gráfica da distribuição de logs por status code*
 
 O Seq também permite criar dashboards, alertas e exportar dados para análise externa.
@@ -417,6 +421,7 @@ O serviço da API ficou assim no `docker-compose.yml`:
 O `DOTNET_RUNNING_IN_CONTAINER` fica `true` nesse cenário, e as variáveis reforçam o modo bridge para alimentar o driver GELF.
 
 ![Log de erro com stack trace completo](../assets/08.png)
+
 *Figura 5. Detalhes de um erro no Seq incluindo stack trace e contexto*
 
 ## Boas práticas de logging
@@ -465,12 +470,15 @@ Mais logs não significa melhor troubleshooting. Logs demais geram ruído e difi
 ## Show-Me-The-Code
 
 ![Logs estruturados no console](../assets/05.png)
+
 *Figura 6. Logs formatados aparecendo no terminal durante a execução*
 
 ![Configuração do Serilog no VS Code](../assets/06.png)
+
 *Figura 7. Configuração do Serilog em `Extensions/SerilogExtensions.cs` (versão inicial; o código atual também escolhe entre sink HTTP e GELF conforme o ambiente)*
 
 ![Diagrama de arquitetura da solução](../assets/07.png)
+
 *Figura 8. Fluxo de logs: Serilog grava no console e envia ao Seq por HTTP (`dotnet run`) ou via driver GELF do Docker (`docker compose`)*
 
 ### Opção 1. Execute pelo guia do laboratório

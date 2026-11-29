@@ -24,7 +24,7 @@ As duas primeiras devolvem `200 OK`. Na v1, as aspas em `"123.456.789-00"` indic
 
 A terceira consulta devolve `400` com `UnsupportedApiVersion` nesta biblioteca. Os cabeçalhos `api-supported-versions: 2.0` e `api-deprecated-versions: 1.0` permitem detectar o estado das versões em uma resposta bem-sucedida. A captura foi feita com a mesma API em uma porta alternativa, usando a saída de status, cabeçalhos e campos do JSON.
 
-![Terminal com v1 e v2 ativas, o campo document com tipo diferente e a rejeição da v3](../assets/01_contratos_v1_v2.png)
+![Terminal com v1 e v2 ativas, o campo document com tipo diferente e a rejeição da v3](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0002_versionamento_api/assets/01_contratos_v1_v2.png)
 
 Consulte também as rotas de usuários para ver o impacto no caminho.
 
@@ -37,7 +37,7 @@ A lista continua em `/api/v1/users` e `/api/v2/users`. Na busca por ID, insira o
 
 ## Siga a requisição no código
 
-O [Program.cs](../src/Api/Program.cs) registra a versão padrão, os cabeçalhos informativos e a descoberta de contratos. No código deste laboratório, o segmento obrigatório `v{version:apiVersion}` continua precisando estar na URL. O valor padrão da biblioteca por si só não cria uma rota sem esse segmento.
+O [Program.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0002_versionamento_api/src/Api/Program.cs) registra a versão padrão, os cabeçalhos informativos e a descoberta de contratos. No código deste laboratório, o segmento obrigatório `v{version:apiVersion}` continua precisando estar na URL. O valor padrão da biblioteca por si só não cria uma rota sem esse segmento.
 
 ```csharp
 builder.Services.AddApiVersioning(options =>
@@ -48,7 +48,7 @@ builder.Services.AddApiVersioning(options =>
 });
 ```
 
-O [UserController](../src/Api/Controllers/UserController.cs) declara as versões no controller. Este recorte mostra os atributos das duas ações que leem o mesmo usuário.
+O [UserController](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0002_versionamento_api/src/Api/Controllers/UserController.cs) declara as versões no controller. Este recorte mostra os atributos das duas ações que leem o mesmo usuário.
 
 ```csharp
 // O caminho antigo continua associado à ação da v1.
@@ -63,7 +63,7 @@ O [UserController](../src/Api/Controllers/UserController.cs) declara as versões
 
 A declaração `[ApiVersion("1.0", Deprecated = true)]` marca a versão como deprecada na biblioteca. O atributo `[Obsolete]` na ação assinala seu estado no código. A presença de ambos ajuda o mantenedor a acompanhar a transição e preserva a rota ativa para consumidores da v1.
 
-No [CustomerController](../src/Api/Controllers/CustomerController.cs), o caminho de clientes mantém o mesmo formato nas duas versões. O seletor de versão determina qual ação executa e qual modelo é serializado. O retorno da v1 é `ActionResult<CustomerModel>`, e o da v2, `ActionResult<CustomerModelV2>`. O atributo `ProducesResponseType` aponta para o tipo público correspondente e alimenta a descrição OpenAPI.
+No [CustomerController](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0002_versionamento_api/src/Api/Controllers/CustomerController.cs), o caminho de clientes mantém o mesmo formato nas duas versões. O seletor de versão determina qual ação executa e qual modelo é serializado. O retorno da v1 é `ActionResult<CustomerModel>`, e o da v2, `ActionResult<CustomerModelV2>`. O atributo `ProducesResponseType` aponta para o tipo público correspondente e alimenta a descrição OpenAPI.
 
 ## Confira o contrato que vai para o consumidor
 
@@ -76,7 +76,7 @@ curl -sS http://localhost:7000/swagger/v2/swagger.json
 
 `AddVersionedApiExplorer` usa `GroupNameFormat` para formar os nomes `v1` e `v2`. Com `SubstituteApiVersionInUrl`, a URL documentada recebe o número no lugar do parâmetro. `ConfigureSwaggerOptions` percorre as descrições e registra um documento para cada grupo. Este ponto conecta os atributos aplicados aos controllers ao contrato que aparece no Swagger.
 
-![Terminal consultando os dois documentos Swagger e comparando a rota de usuário por id e o tipo de document](../assets/02_swagger_por_versao.png)
+![Terminal consultando os dois documentos Swagger e comparando a rota de usuário por id e o tipo de document](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0002_versionamento_api/assets/02_swagger_por_versao.png)
 
 Na raiz do repositório, execute `dotnet test tests/ApiVersioning.Tests` para verificar os comportamentos de contrato. O exemplo usa a biblioteca original `Microsoft.AspNetCore.Mvc.Versioning` 5.1. Ao iniciar uma nova aplicação, consulte o projeto `Asp.Versioning.Mvc` e confirme as alterações de registro. [Guia de migração da biblioteca](https://github.com/dotnet/aspnet-api-versioning/wiki/Migration).
 

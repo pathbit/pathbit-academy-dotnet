@@ -17,7 +17,7 @@ No laboratório existe uma única dependência obrigatória. Ao levar a ideia pa
 
 ## Show me the code
 
-As rotas, o registro do cliente HTTP e a seleção por tag ficam no [Program.cs](../src/HealthChecks.Api/Program.cs). A verificação HTTP fica em [DependencyHealthCheck.cs](../src/HealthChecks.Api/DependencyHealthCheck.cs). O [Docker Compose](../compose.yml) conecta a API ao Nginx que simula o serviço externo. O [manifesto Kubernetes](../kubernetes.yml) aplica a mesma separação entre as duas sondas.
+As rotas, o registro do cliente HTTP e a seleção por tag ficam no [Program.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/src/HealthChecks.Api/Program.cs). A verificação HTTP fica em [DependencyHealthCheck.cs](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/src/HealthChecks.Api/DependencyHealthCheck.cs). O [Docker Compose](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/compose.yml) conecta a API ao Nginx que simula o serviço externo. O [manifesto Kubernetes](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/kubernetes.yml) aplica a mesma separação entre as duas sondas.
 
 O método `AddCheck` registra um verificador e uma tag. Cada endpoint escolhe quais registros executar com `Predicate`. Os comentários mostram o ponto em que os dois caminhos se separam.
 
@@ -84,7 +84,7 @@ curl -i -w '\n' http://localhost:19703/health/ready
 docker compose ps api
 ```
 
-No Docker Compose, ambas devolveram `200` antes da falha. Com o Nginx parado, a readiness devolveu `503` e a liveness seguiu em `200`. O contêiner da API continuou `healthy` porque o healthcheck do [compose.yml](../compose.yml) usa a rota de liveness. Religue a dependência para repetir a última consulta. Se a chamada chegar antes do Nginx aceitar conexões, espere um instante e repita o curl.
+No Docker Compose, ambas devolveram `200` antes da falha. Com o Nginx parado, a readiness devolveu `503` e a liveness seguiu em `200`. O contêiner da API continuou `healthy` porque o healthcheck do [compose.yml](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/compose.yml) usa a rota de liveness. Religue a dependência para repetir a última consulta. Se a chamada chegar antes do Nginx aceitar conexões, espere um instante e repita o curl.
 
 ```bash
 docker compose start dependency
@@ -92,13 +92,13 @@ curl -i -w '\n' http://localhost:19703/health/ready
 docker compose down
 ```
 
-A figura resume os status esperados no ciclo da API com a dependência HTTP local. O guia contém os comandos de Compose e a opção de inicializar somente o executável .NET. [Guia do laboratório](../README.md).
+A figura resume os status esperados no ciclo da API com a dependência HTTP local. O guia contém os comandos de Compose e a opção de inicializar somente o executável .NET. [Guia do laboratório](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/README.md).
 
-![Terminal com as duas rotas devolvendo 200 antes da queda, readiness em 503 durante a queda e as duas rotas em 200 após a recuperação](../assets/01_falha_e_recuperacao.png)
+![Terminal com as duas rotas devolvendo 200 antes da queda, readiness em 503 durante a queda e as duas rotas em 200 após a recuperação](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0003_liveness_readiness/assets/01_falha_e_recuperacao.png)
 
 ## Compare com o uso como sonda
 
-O [manifesto do laboratório](../kubernetes.yml) repete a ideia com a API e a dependência em Deployments separados e um Service para cada um. A liveness aponta para `/health/live` e a readiness para `/health/ready`. Ao escalar o Deployment da dependência a zero, espere um ciclo de sondagem e verifique a condição `Ready` do Pod e do EndpointSlice. Compare o contador `RESTARTS` do mesmo Pod antes e durante a falha. A expectativa, pelas configurações do exercício, é `Ready=false` enquanto a dependência estiver fora, com o contador estável. O guia inclui o passo a passo para montar esse experimento em um cluster local.
+O [manifesto do laboratório](https://github.com/pathbit/pathbit-academy-dotnet/blob/master/0003_liveness_readiness/kubernetes.yml) repete a ideia com a API e a dependência em Deployments separados e um Service para cada um. A liveness aponta para `/health/live` e a readiness para `/health/ready`. Ao escalar o Deployment da dependência a zero, espere um ciclo de sondagem e verifique a condição `Ready` do Pod e do EndpointSlice. Compare o contador `RESTARTS` do mesmo Pod antes e durante a falha. A expectativa, pelas configurações do exercício, é `Ready=false` enquanto a dependência estiver fora, com o contador estável. O guia inclui o passo a passo para montar esse experimento em um cluster local.
 
 Uma aplicação com inicialização demorada pode precisar de uma `startupProbe`. Ela adia liveness e readiness até passar. Ajuste os tempos com base no custo e na latência observada nas verificações, pois cada réplica vai fazer chamadas repetidas ao serviço. Uma prontidão agressiva demais pode remover réplicas por oscilações curtas. [Sondas no Kubernetes](https://kubernetes.io/docs/concepts/workloads/pods/probes/).
 
@@ -106,7 +106,7 @@ Uma aplicação com inicialização demorada pode precisar de uma `startupProbe`
 
 Na raiz do repositório, execute `dotnet test tests/HealthChecks.Tests` com o SDK do .NET 10. A suíte confirma que a liveness ignora a dependência e cobre três respostas do serviço HTTP na readiness. O teste usa um handler HTTP controlado para reproduzir os status sem uma rede externa. O experimento manual verifica a mesma separação em um processo com uma dependência real parando e voltando.
 
-![Comando dotnet test e critérios de liveness e readiness](../assets/02_casos_de_contrato.png)
+![Comando dotnet test e critérios de liveness e readiness](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0003_liveness_readiness/assets/02_casos_de_contrato.png)
 
 | Sintoma | Onde investigar primeiro |
 | --- | --- |
@@ -117,6 +117,6 @@ Na raiz do repositório, execute `dotnet test tests/HealthChecks.Tests` com o SD
 
 O exercício usa uma única dependência e respostas de saúde em texto simples. Em uma aplicação com várias integrações, determine quais bloqueiam tráfego antes de agregar seus resultados. Uma API pode voltar a responder `200` na readiness assim que o serviço remoto retorna, mas a medição é uma fotografia daquele instante. A rota de negócio ainda precisa tratar falhas que ocorram depois da sonda.
 
-[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0003_liveness_readiness) · [Explore os testes](../../tests/HealthChecks.Tests/)
+[Guia do laboratório e código no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0003_liveness_readiness) · [Explore os testes](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/tests/HealthChecks.Tests)
 
 Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

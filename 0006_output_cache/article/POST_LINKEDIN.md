@@ -14,7 +14,7 @@ curl -sS 'http://127.0.0.1:19806/catalog?view=brief'
 
 O contador de geração avança quando o handler roda. Em um processo recém-aberto, a gravação muda a revisão de 1 para 2 e as leituras do catálogo ganham novas gerações. `/about` preserva a geração que estava em cache porque o seu grupo é independente.
 
-![Terminal com a alteração de preço e leituras do catálogo na revisão 2, preservando a geração de about](../assets/02_escrita_e_invalidacao.png)
+![Terminal com a alteração de preço e leituras do catálogo na revisão 2, preservando a geração de about](https://raw.githubusercontent.com/pathbit/pathbit-academy-dotnet/master/0006_output_cache/assets/02_escrita_e_invalidacao.png)
 
 A revisão também ajuda quando uma leitura antiga termina depois da remoção por tag. Ela pode gravar na chave com a revisão anterior. As próximas consultas usam a revisão nova e ficam fora daquela entrada.
 

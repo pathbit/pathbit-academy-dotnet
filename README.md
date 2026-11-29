@@ -27,9 +27,9 @@ A versão exibida começa com `10.0.`. Caso o SDK não seja encontrado, confira 
 
 ### [0001 - Centralizando e organizando logs no .NET com Serilog e Seq](./0001_serilog_seq_logging)
 
-**Ano:** 2025
-**Autor:** Eliel Sousa
-**Categoria:** .NET / Logging e Observabilidade
+- **Ano:** 2025
+- **Autor:** Eliel Sousa
+- **Categoria:** .NET / Logging e Observabilidade
 
 Aprenda a implementar logging estruturado em aplicações .NET usando Serilog e Seq. O artigo cobre desde a configuração básica até cenários práticos de troubleshooting, com exemplo completo de uma API que consome serviços externos e registra logs estruturados.
 
@@ -137,7 +137,7 @@ O Pathbit Academy é uma iniciativa da Pathbit para compartilhar conhecimento t�
 
 Cada laboratório tem guia de execução e artigo técnico. Nos seis primeiros, a pasta `article/` também reúne o artigo e o post publicados no LinkedIn, em português do Brasil.
 
-```
+```text
 000X_nome_do_artigo/
 ├── README.md               # Instruções de execução
 ├── article/
