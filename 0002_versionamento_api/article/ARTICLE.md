@@ -30,6 +30,8 @@ Use os comandos do [guia](../README.md) para reproduzir o exemplo. Observe os ca
 
 ![Terminal com duas respostas 200, tipos distintos para document e o erro UnsupportedApiVersion da v3](../assets/01_contratos_v1_v2.png)
 
+Com a API em execução, use `dotnet run --file examples/VerifyContracts.cs` na pasta do módulo para repetir as verificações. Passar uma URL de loopback após `--` permite usar outra porta. O script confirma o que o consumidor recebe e a rota que cada documento Swagger anuncia. [Instruções do verificador](../README.md#confira-os-contratos-com-um-comando).
+
 ## Publique uma descrição por versão
 
 Abra o [Swagger local](http://localhost:7000/swagger) em ambiente `Development` e alterne entre `V1` e `V2`. `AddVersionedApiExplorer` agrupa as ações por versão e substitui o parâmetro na URL. `ConfigureSwaggerOptions` registra um documento para cada grupo. O documento correspondente mostra a rota de usuário por id e o tipo de `document` daquele contrato.

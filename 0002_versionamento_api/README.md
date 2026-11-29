@@ -20,13 +20,23 @@ dotnet run --project src/Api --launch-profile http
 - API: <http://localhost:7000>
 - Swagger UI (ambiente Development): <http://localhost:7000/swagger>, com um documento por versão (`V1` e `V2`)
 
-Se a porta `7000` estiver ocupada, execute na pasta do laboratório com a porta alternativa usada nas capturas.
+Se a porta `7000` estiver ocupada, execute na pasta do laboratório com uma porta alternativa.
 
 ```bash
 DOTNET_ENVIRONMENT=Development dotnet run --project src/Api --no-launch-profile -- --urls http://127.0.0.1:17002
 ```
 
 Use `http://127.0.0.1:17002` também nos comandos HTTP e no Swagger.
+
+## Confira os contratos com um comando
+
+Mantenha a API em execução no perfil de desenvolvimento. Em outro terminal, na pasta do módulo, rode o [verificador em C#](examples/VerifyContracts.cs).
+
+```bash
+dotnet run --file examples/VerifyContracts.cs
+```
+
+Para a porta alternativa, use `dotnet run --file examples/VerifyContracts.cs -- http://127.0.0.1:17002`. O SDK .NET 10 executa o arquivo diretamente. O verificador usa apenas a biblioteca padrão e confere os tipos e valores de `document`, os cabeçalhos de versão, a resposta da v3 e as duas rotas no Swagger. Se uma condição falhar, o diagnóstico identifica a primeira rota divergente. [Aplicações baseadas em arquivo no .NET](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps).
 
 ## Endpoints
 
