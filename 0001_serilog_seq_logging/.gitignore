@@ -1182,7 +1182,6 @@ $RECYCLE.BIN/
 # Directories potentially created on remote AFP share
 
 ### VisualStudioCode ###
-!.vscode/*.code-snippets
 
 # Local History for Visual Studio Code
 
