@@ -105,3 +105,4 @@
 .gitattributes export-ignore
 .gitignore     export-ignore
 .gitkeep       export-ignore
+.pbai4devs/** text=auto eol=lf

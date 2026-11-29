@@ -31,3 +31,5 @@ O hook higieniza as mensagens de commit automaticamente. O restante — o diagn�
 ## Convenções
 
 Português em artigos, documentação, comentários e mensagens de commit. *Conventional Commits*, com o corpo explicando **por que** a mudança existe. Nenhuma credencial real versionada: só arquivos `.example`.
+
+Leia também as [instruções compartilhadas dos agentes](.pbai4devs/INSTRUCTIONS.md).

@@ -98,3 +98,5 @@ python3 -c "import json,os; print(json.load(open(os.path.expanduser('~/.claude/s
 - **Mensagens de commit:** *Conventional Commits* (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`), com corpo explicando **por que** a mudança existe, não apenas o que mudou.
 - **Segredos:** nunca commite credencial real. Só arquivos `.example` são versionados; a cópia ativa fica no `.gitignore`.
 - **Qualidade:** todo projeto deve compilar limpo (`dotnet build`) e sem warnings impeditivos.
+
+Leia também as [instruções compartilhadas dos agentes](.pbai4devs/INSTRUCTIONS.md).

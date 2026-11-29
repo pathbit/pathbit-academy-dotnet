@@ -2052,3 +2052,18 @@ $RECYCLE.BIN/
 **/obj/
 **/tmp/
 **/temp/
+
+# Arquivos de agentes gerados localmente
+/.agents/
+/.codex/
+/.claude/
+
+# Recursos locais do Copilot
+/.github/skills/
+/.github/agents/
+/.github/instructions/
+/.github/prompts/
+/.github/rules/
+/.github/copilot/
+/.github/hooks/
+/.github/copilot-instructions.md

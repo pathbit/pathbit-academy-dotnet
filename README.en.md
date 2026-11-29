@@ -48,6 +48,19 @@ Each lab has a run guide in Portuguese, English, and Spanish. The technical arti
 
 ---
 
+## Coding agent setup
+
+Use Node.js 24 or later with npm to recreate the agent setup after cloning the repository. [Download Node.js](https://nodejs.org/en/download).
+
+```console
+node .pbai4devs/scripts/sincronizar-agentes/SCRIPT.mjs
+node .pbai4devs/scripts/sincronizar-agentes/SCRIPT.mjs --check
+```
+
+The selection is stored in `.pbai4devs/project.json`. The second command checks whether the local agent files are up to date.
+
+---
+
 ## Contributing and Branch Protection
 
 [Create a fork on GitHub](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) and clone it. Make the change in the lab, keep the instructions equivalent in all three languages, and run `dotnet test PathBit.Academy.DotNet.slnx`. Include the command, result, and affected lab in your pull request. Target `master` in the upstream repository.
