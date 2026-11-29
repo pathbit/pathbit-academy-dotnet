@@ -1,5 +1,7 @@
 # Output Cache no ASP.NET Core com variação e invalidação
 
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
+
 Uma página de produto pede nome, descrição e preço. Uma vitrine usa uma versão compacta dos mesmos dados. As duas consultas ganham velocidade quando o servidor pode reutilizar respostas, mas aparece um problema assim que uma promoção começa. A tela completa recebe o preço atual e a vitrine continua oferecendo o valor anterior por mais dois minutos.
 
 Vamos usar um catálogo mínimo para observar três decisões. O que identifica uma resposta, quais respostas devem sair juntas quando o preço muda e como uma leitura em andamento usa a versão do produto que recebeu.

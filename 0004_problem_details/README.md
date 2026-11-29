@@ -1,5 +1,7 @@
 # Contratos de erro HTTP com Problem Details
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Uma API de prévia de reservas devolve erros de validação, ausência de produto e falta de estoque no formato da RFC 9457. O laboratório usa dados em memória e não precisa de credenciais.
 
 [Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md) · [Catálogo .NET](../README.md)

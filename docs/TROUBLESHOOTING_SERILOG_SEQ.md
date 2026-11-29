@@ -1,206 +1,57 @@
-# Troubleshooting - Serilog e Seq
+# Solução de problemas com Serilog e Seq
 
-## Problema: Timeout ao restaurar pacotes NuGet
+[Português (Brasil)](TROUBLESHOOTING_SERILOG_SEQ.md) · [English](TROUBLESHOOTING_SERILOG_SEQ.en.md) · [Español](TROUBLESHOOTING_SERILOG_SEQ.es.md)
 
-**Erro:**
-```
-error NU1301: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.
-A solicitação HTTP para 'GET https://api.nuget.org/v3/index.json' expirou após 100000ms.
-```
+Execute os comandos na pasta `0001_serilog_seq_logging`. O guia do laboratório lista as instalações obrigatórias e os links para download. [Laboratório de Serilog e Seq](../0001_serilog_seq_logging/README.md)
 
-**Causas possíveis:**
-1. Conexão lenta com a internet
-2. Firewall ou proxy bloqueando acesso ao NuGet
-3. Servidor do NuGet temporariamente indisponível
-4. Muitos pacotes sendo baixados simultaneamente
+## A restauração do NuGet demora ou retorna NU1301
 
-**Soluções:**
+O erro `NU1301` pode indicar falha na leitura de uma origem de pacotes. Teste o acesso ao feed, veja as origens configuradas e restaure o projeto com logging de diagnóstico.
 
-### Solução 1: Aumentar o timeout do NuGet
-```bash
-# Aumentar timeout para 300 segundos (5 minutos)
-# Não há chave http.timeout suportada por dotnet nuget config set.
-# Diagnostique DNS/proxy/certificados e use restore com log detalhado:
-dotnet restore --verbosity diagnostic
+```sh
+curl -fsS --max-time 15 https://api.nuget.org/v3/index.json -o /dev/null
+dotnet nuget list source
+dotnet restore src/ViaCepLogger.Api/ViaCepLogger.Api.csproj --verbosity diagnostic
 ```
 
-### Solução 2: Limpar cache do NuGet e tentar novamente
-```bash
-# Limpar cache
-dotnet nuget locals all --clear
+Se o feed estiver inacessível, verifique DNS, proxy, firewall e certificados no ambiente de execução. Compare a origem com o `nuget.config` do laboratório. Para usar um mirror da organização, siga o mecanismo de credenciais daquele feed. As versões dos pacotes estão no projeto.
 
-# Restaurar pacotes
-cd pathbit-academy-dotnet/0001_serilog_seq_logging/src
-dotnet restore
+Quando o feed voltar a responder, limpe apenas o cache HTTP caso o NuGet ainda use metadados desatualizados. Isso preserva os pacotes já baixados.
+
+```sh
+dotnet nuget locals http-cache --clear
+dotnet restore src/ViaCepLogger.Api/ViaCepLogger.Api.csproj
 ```
 
-### Solução 3: Usar mirror do NuGet (se disponível)
-```bash
-# Adicionar source alternativa (exemplo)
-# Um feed privado exige a URL real da organização/projeto e credencial.
-# Não copie uma URL fictícia como origem NuGet.
+Se a restauração concluir e o compilador ainda apontar um namespace Serilog ausente, limpe e compile o mesmo projeto. [NU1301](https://learn.microsoft.com/pt-br/nuget/reference/errors-and-warnings/nu1301) · [Caches do NuGet](https://learn.microsoft.com/pt-br/nuget/consume-packages/managing-the-global-packages-and-cache-folders)
+
+```sh
+dotnet clean src/ViaCepLogger.Api/ViaCepLogger.Api.csproj
+dotnet build src/ViaCepLogger.Api/ViaCepLogger.Api.csproj --no-restore
 ```
 
-### Solução 4: Restaurar pacotes um por um
-```bash
-cd pathbit-academy-dotnet/0001_serilog_seq_logging/src/ViaCepLogger.Api
+## Docker indisponível ou porta 5341 ocupada
 
-# Restaurar pacotes individualmente
-dotnet add package Serilog.AspNetCore --version 8.0.3
-# Aguardar completar antes de adicionar o próximo
+Rode `docker version` e `docker context show`. Se o servidor estiver indisponível, abra o Docker Desktop ou inicie o serviço do Docker Engine e confira o contexto selecionado. [Diagnóstico do Docker](https://docs.docker.com/engine/daemon/troubleshoot/)
 
-dotnet add package Serilog.Sinks.Seq --version 8.0.0
-# Aguardar completar
+Use `docker ps --filter publish=5341` para localizar um container na porta. No macOS ou Linux, `lsof -nP -iTCP:5341 -sTCP:LISTEN` também identifica uma aplicação local. Se as duas aplicações precisarem rodar, escolha outra porta de host, como `127.0.0.1:5342:80` no Compose. Use a porta nova para abrir o Seq e para `Seq__ServerUrl` ao executar a API no host. O sidecar continua acessando `http://seq:80` na rede interna. [Configuração do Compose](../0001_serilog_seq_logging/docker-compose.yml)
 
-dotnet add package Serilog.Enrichers.Environment --version 3.1.0
-# Aguardar completar
+## A API não responde ou o Seq não recebe eventos
 
-dotnet add package Serilog.Enrichers.Thread --version 4.0.0
-# Aguardar completar
+No Compose, confira os três serviços. A API está na porta 8080. O perfil HTTP fora do Docker usa a porta 5001 e o perfil HTTPS usa a porta 7001.
+
+```sh
+docker compose ps
+docker compose logs --tail 80 seq seq-gelf api
+curl -fsS http://127.0.0.1:5341/health
+curl -i http://127.0.0.1:8080/api/cep/health
+curl -i http://127.0.0.1:8080/api/cep/abc123
 ```
 
-### Solução 5: Verificar conexão e tentar novamente
-```bash
-# Testar conectividade com NuGet
-curl -I https://api.nuget.org/v3/index.json
+A verificação do controller retorna `200`. O CEP inválido retorna `400` sem consultar o ViaCEP. No Seq, filtre pela tag `viaceploggerapi`. Se os eventos aparecerem no console e faltem no Seq, confira a entrada GELF no Compose. Para a API rodando no host, verifique `Seq:ServerUrl`, `Seq:UseHttpIngestion` e `Seq:ApiKey`. Quando a ingestão exigir chave, configure-a no componente que envia os eventos. A credencial de primeiro acesso do Seq só entra em vigor na criação do volume de dados. [Configuração da aplicação](../0001_serilog_seq_logging/src/ViaCepLogger.Api/appsettings.json) · [Seq no Docker](https://datalust.co/docs/getting-started?platform=docker)
 
-# Se funcionar, tentar restore novamente
-dotnet restore
-```
+## Compilação e uso de memória
 
----
+Após restaurar os pacotes, `dotnet build --no-restore` evita resolver as dependências novamente. Em uma solução com vários projetos, `dotnet build -m` permite compilar projetos independentes em paralelo. Se precisar de um limite de memória para Seq, defina-o no Compose e monitore a inicialização e a ingestão de eventos com uma carga representativa.
 
-## Outros Problemas Comuns
-
-### Docker não está rodando
-
-**Erro:**
-
-```bash
-Cannot connect to the Docker daemon
-```
-
-**Solução:**
-```bash
-# Verificar se Docker está rodando
-docker ps
-
-# Iniciar Docker Desktop (Windows/Mac)
-# ou iniciar serviço (Linux)
-sudo systemctl start docker
-```
-
-### Porta 5341 já está em uso
-
-**Erro:**
-```
-Bind for 0.0.0.0:5341 failed: port is already allocated
-```
-
-**Solução:**
-```bash
-# Parar containers existentes
-docker-compose down
-
-# Ou alterar a porta no docker-compose.yml
-# Mudar "5341:80" para "5342:80" (ou outra porta disponível)
-```
-
-### Erro ao compilar o projeto
-
-**Erro:**
-```
-error CS0246: The type or namespace name 'Serilog' could not be found
-```
-
-**Solução:**
-```bash
-# Restaurar pacotes
-dotnet restore
-
-# Limpar e rebuildar
-dotnet clean
-dotnet build
-```
-
-### API não responde
-
-**Problema:**
-A API não responde nas portas esperadas (5001/7001)
-
-**Solução:**
-```bash
-# Verificar se a API está rodando
-ps aux | grep dotnet
-
-# Verificar portas em uso
-lsof -i :5001
-lsof -i :7001
-
-# Verificar logs da aplicação para erros de inicialização
-```
-
-### Seq não mostra logs
-
-**Problema:**
-Seq está rodando mas não mostra logs da aplicação
-
-**Verificações:**
-1. Confirmar que a API está enviando logs:
-   ```bash
-   # Verificar logs no console
-   # Deve aparecer logs quando fizer requisições
-   ```
-
-2. Verificar configuração do Seq no appsettings.json:
-   ```json
-   "Seq": {
-     "ServerUrl": "http://localhost:5341"
-   }
-   ```
-
-3. Verificar se o Seq está acessível:
-   ```bash
-   curl http://localhost:5341
-   ```
-
-4. Verificar logs do container do Seq:
-   ```bash
-   docker-compose logs seq
-   ```
-
----
-
-## Dicas de Performance
-
-### Reduzir tempo de build
-
-```bash
-# Usar build incremental
-dotnet build --no-restore
-
-# Ou build em paralelo
-dotnet build -m
-```
-
-### Reduzir uso de memória do Seq
-
-No docker-compose.yml, adicionar limites:
-```yaml
-services:
-  seq:
-    # ... outras configurações
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-```
-
----
-
-## Recursos Adicionais
-
-- [Documentação Serilog](https://serilog.net/)
-- [Documentação Seq](https://docs.datalust.co/docs)
-- [NuGet Troubleshooting](https://learn.microsoft.com/nuget/consume-packages/package-restore-troubleshooting)
-- [Docker Troubleshooting](https://docs.docker.com/engine/daemon/troubleshoot/)
+Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

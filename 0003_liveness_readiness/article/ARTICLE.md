@@ -1,5 +1,7 @@
 # Liveness e readiness no ASP.NET Core
 
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
+
 Imagine que você mantém uma API que decide se um pedido pode seguir para o estoque. Às 11h, o serviço de estoque para de responder. A API continua aceitando conexões, mas demora para devolver erro em cada pedido. Se a única sonda consulta o estoque e interpreta a falha como motivo para reiniciar, cada réplica pode passar por um ciclo de reinicializações enquanto o estoque continua fora. Se a sonda só verifica se a API responde, o balanceador pode continuar entregando pedidos a uma réplica que jamais consegue atendê-los.
 
 Vamos simular essa situação com duas rotas no ASP.NET Core. Uma responde sobre o processo. A outra verifica se a API está pronta para receber trabalho que depende do serviço HTTP. Você pode parar a dependência, conferir os dois códigos HTTP e depois repetir a consulta quando ela voltar.

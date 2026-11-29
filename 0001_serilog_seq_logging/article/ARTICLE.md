@@ -1,20 +1,20 @@
 # Como armazenar logs de forma eficiente no .NET com Serilog e Seq
 
-**Vamos dar um contexto no tema:**
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
 
-Se você ainda está usando `Console.WriteLine` para debugar sua aplicação .NET, ou pior, se está usando `Debug.WriteLine` achando que está fazendo logging, precisa parar agora e ler este artigo. Não é sobre ser moderno ou seguir hype, é sobre não perder horas (ou dias) tentando entender o que deu errado em produção.
+Quando uma consulta falha em produção, você precisa saber o que a aplicação tentou fazer, quanto tempo levou e qual serviço devolveu o erro. Este laboratório usa Serilog e Seq para responder a essas perguntas em uma API .NET que consulta o ViaCEP.
 
-Logging estruturado não é novidade, mas a quantidade de projetos que ainda fazem isso errado é impressionante. E quando digo errado, não é só sobre não ter logs, é sobre ter logs que não servem para nada quando você realmente precisa deles.
+## Pré-requisitos obrigatórios
+
+[SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) · [Docker com Compose v2](https://docs.docker.com/compose/install/) · [curl](https://curl.se/download.html)
+
+[Instalação e configuração do laboratório](../README.md)
+
+## O contexto que falta na mensagem de erro
+
+Imagine abrir os logs e encontrar apenas “Erro ao processar”. Com uma mensagem assim, fica difícil distinguir um CEP inexistente de um timeout. Registre o status, a duração e o identificador da requisição como campos do evento para filtrar e correlacionar ocorrências.
 
 > Vale conferir este panorama sobre logging estruturado na prática: [Logging estruturado com Serilog e Seq na documentação da Datalust](https://datalust.co/docs/using-serilog).
-
-## O problema que ninguém quer admitir
-
-Você já passou por isso: algo quebrou em produção, você corre para ver os logs e encontra mensagens genéricas tipo "Erro ao processar", "Falha na requisição" ou o clássico "Algo deu errado". Parabéns, você tem logs inúteis.
-
-O problema não é a falta de logs, é a falta de **contexto**. Quando você escreve `Console.WriteLine($"Erro: {ex.Message}")`, está jogando informação no vazio. Não tem timestamp estruturado, não tem nível de severidade, não tem contexto da requisição, não tem nada que te ajude a entender o que realmente aconteceu.
-
-E aí você faz o quê? Adiciona mais `Console.WriteLine` tentando adivinhar onde está o problema, faz deploy, espera o erro acontecer de novo, e repete o ciclo. É ineficiente, frustrante e caro.
 
 ## Por que Serilog e Seq?
 
@@ -22,9 +22,7 @@ Existem várias opções de logging no ecossistema .NET: `ILogger` (a abstraçã
 
 **Serilog** é uma biblioteca de logging estruturado que trata logs como dados, não como texto. Cada log é um evento com propriedades tipadas que você pode consultar, filtrar e analisar. É simples de configurar, tem performance excelente e se integra perfeitamente com o ecossistema .NET.
 
-**Seq** é uma ferramenta de visualização e análise de logs estruturados. Pense nele como um "banco de dados de logs" com uma interface web poderosa para consultas. A licença Individual permite um usuário e até 50 GB de dados retidos, não 50 GB de ingestão mensal. Para acesso por uma equipe, confira a licença multiusuário em https://datalust.co/pricing.
-
-A combinação dos dois resolve o problema de forma elegante: você escreve logs estruturados com Serilog e visualiza/analisa com Seq. Simples assim.
+**Seq** recebe esses eventos e permite consultá-los por campos como status, duração e identificador da requisição. Neste laboratório, a API envia logs ao Seq por HTTP na execução local ou por GELF no Docker Compose.
 
 ## O que é logging estruturado na prática?
 
@@ -66,11 +64,10 @@ Para projetos pequenos e médios, Serilog + Seq é o sweet spot entre simplicida
 
 ## Limitações do Seq gratuito
 
-A licença Individual permite **um usuário e 50 GB de armazenamento retido**.
-Não é uma franquia de ingestão mensal. Retenção, compressão e tamanho de evento
-alteram quantos registros cabem; a divisão por 1 KB não demonstra capacidade
-ou SLA. Mais de uma pessoa acessando a instância exige licença multiusuário.
-Confira as condições atuais em https://datalust.co/pricing.
+A licença Individual permite **um usuário e até 50 GB de dados retidos**.
+O volume total de eventos que cabe depende da retenção, da compressão e do
+tamanho dos registros. Para acesso por uma equipe, consulte a licença
+multiusuário. [Licenças e preços do Seq](https://datalust.co/pricing)
 
 **Dicas para não estourar o limite:**
 
@@ -79,7 +76,9 @@ Confira as condições atuais em https://datalust.co/pricing.
 - Use sampling em ambientes de alta carga (logue 1 a cada N requisições)
 - Filtre logs desnecessários antes de enviar para o Seq
 
-## Exemplo prático: API que consome ViaCEP
+<a id="exemplo-prático-api-que-consome-viacep"></a>
+
+## Exemplo prático - API que consome ViaCEP
 
 Vamos criar uma API real que consome o serviço ViaCEP e registra logs estruturados para diferentes cenários HTTP. Isso vai mostrar como o Serilog e Seq funcionam na prática, não em exemplos de tutorial.
 
@@ -302,7 +301,7 @@ O `ViaCepService` é onde a mágica acontece. Vamos logar cada cenário de forma
 Depois de executar algumas requisições, você pode usar o Seq para análises poderosas:
 
 ![Dashboard do Seq mostrando logs estruturados](../assets/01.png)
-*Figura 1: Interface principal do Seq com eventos de log da aplicação ViaCepLogger*
+*Figura 1. Interface principal do Seq com eventos de log da aplicação ViaCepLogger*
 
 **Consultas úteis:**
 
@@ -324,13 +323,13 @@ select StatusCode, count(*) from stream group by StatusCode
 ```
 
 ![Detalhes de um log estruturado no Seq](../assets/02.png)
-*Figura 2: Propriedades estruturadas de um evento de log*
+*Figura 2. Propriedades estruturadas de um evento de log*
 
 ![Query e filtro de logs no Seq](../assets/03.png)
-*Figura 3: Filtrando logs por StatusCode no Seq*
+*Figura 3. Filtrando logs por StatusCode no Seq*
 
 ![Gráfico de agregação de logs](../assets/04.png)
-*Figura 4: Visualização gráfica da distribuição de logs por status code*
+*Figura 4. Visualização gráfica da distribuição de logs por status code*
 
 O Seq também permite criar dashboards, alertas e exportar dados para análise externa.
 
@@ -376,7 +375,7 @@ Quando `UseAgentBridge` está ativo, os logs vão para o `stdout` em formato com
 
 O Compose mantém o bridge e desativa o sink HTTP. O GELF e a API aguardam o `/health` do Seq, e a API também aguarda a inicialização do GELF.
 
-Para reforçar a identificação da origem, adicionamos `Seq:ApplicationName` nas configurações — o `SerilogExtensions` enriquece cada evento com a propriedade `Application`, então no Seq fica claro se veio da API, de um worker ou de outro serviço.
+Para reforçar a identificação da origem, adicionamos `Seq:ApplicationName` nas configurações - o `SerilogExtensions` enriquece cada evento com a propriedade `Application`, então no Seq fica claro se veio da API, de um worker ou de outro serviço.
 
 Se exigir uma chave no Seq, defina `SEQ_INGESTION_API_KEY` para que o Compose a encaminhe ao GELF. O sink HTTP usa `Seq__ApiKey` quando habilitado.
 
@@ -418,7 +417,7 @@ O serviço da API ficou assim no `docker-compose.yml`:
 O `DOTNET_RUNNING_IN_CONTAINER` fica `true` nesse cenário, e as variáveis reforçam o modo bridge para alimentar o driver GELF.
 
 ![Log de erro com stack trace completo](../assets/08.png)
-*Figura 8: Detalhes de um erro no Seq incluindo stack trace e contexto*
+*Figura 5. Detalhes de um erro no Seq incluindo stack trace e contexto*
 
 ## Boas práticas de logging
 
@@ -461,46 +460,36 @@ _logger.Information("Processando requisição para usuário {UserId} e request {
 
 Mais logs não significa melhor troubleshooting. Logs demais geram ruído e dificultam encontrar o que realmente importa. Logue eventos importantes, não cada linha de código executada.
 
-## Ah pare de falar e `Show-Me-The-Code`
+<a id="ah-pare-de-falar-e-show-me-the-code"></a>
+
+## Show-Me-The-Code
 
 ![Logs estruturados no console](../assets/05.png)
-*Figura 5: Logs formatados aparecendo no terminal durante a execução*
+*Figura 6. Logs formatados aparecendo no terminal durante a execução*
 
 ![Configuração do Serilog no VS Code](../assets/06.png)
-*Figura 6: Configuração do Serilog em `Extensions/SerilogExtensions.cs` (versão inicial; o código atual também escolhe entre sink HTTP e GELF conforme o ambiente)*
+*Figura 7. Configuração do Serilog em `Extensions/SerilogExtensions.cs` (versão inicial; o código atual também escolhe entre sink HTTP e GELF conforme o ambiente)*
 
 ![Diagrama de arquitetura da solução](../assets/07.png)
-*Figura 7: Fluxo de logs: Serilog grava no console e envia ao Seq por HTTP (`dotnet run`) ou via driver GELF do Docker (`docker compose`)*
+*Figura 8. Fluxo de logs: Serilog grava no console e envia ao Seq por HTTP (`dotnet run`) ou via driver GELF do Docker (`docker compose`)*
 
-Todo o código fonte está disponível na pasta `src/` deste artigo e no repositório do GitHub.
+### Opção 1. Execute pelo guia do laboratório
 
-**Opção 1:** Baixe o repositório para o seu computador, explore o código e adapte para o seu cenário.
+O [README](../README.md) mostra a configuração do Seq, as portas do Compose e os perfis para rodar a API no host. Use as requisições do guia para observar o status HTTP e os campos dos eventos.
 
-> Abra direto no GitHub e siga o README:
+### Opção 2. Exercite o contrato em testes isolados
 
-[Abrir repositório no GitHub](https://github.com/pathbit/pathbit-academy-dotnet/tree/master/0001_serilog_seq_logging)
-
-**Opção 2:** Rode a stack completa localmente com Docker e .NET CLI para sentir os logs estruturados na prática.
-
-> Passo a passo rápido (executar na pasta `0001_serilog_seq_logging/`, onde está o `docker-compose.yml`):
+Os [testes do ViaCEP](../../tests/ViaCepLogger.Tests) simulam as respostas externas e conferem CEP inexistente, falha do provedor e timeout. Execute na raiz do repositório.
 
 ```bash
-# 1. Subir o Seq (a partir da raiz do repositório)
-cd 0001_serilog_seq_logging
-cp .env.example .env  # edite as credenciais antes de subir
-docker compose up -d seq
-
-# 2. Executar a API (o sink HTTP envia os logs direto para o Seq)
-dotnet run --project src/ViaCepLogger.Api
-
-# 3. Testar os endpoints
-curl http://localhost:5001/api/cep/01001000  # Sucesso (200)
-curl http://localhost:5001/api/cep/00000000  # Não encontrado (404)
-curl http://localhost:5001/api/cep/abc123    # Formato inválido (400)
-
-# 4. Acessar o Seq (login do .env; no primeiro acesso o Seq pede para trocar a senha)
-# Abra no navegador: http://localhost:5341/
+dotnet test tests/ViaCepLogger.Tests
 ```
+
+### Como conferir o resultado
+
+A consulta simulada de um CEP válido deve gravar `Cep`, `Cidade` e `UF` como propriedades pesquisáveis do evento Serilog. As falhas simuladas do ViaCEP produzem `502` ou `504`. Para conferir a entrega ao Seq, use o Compose e o filtro pelo campo do evento.
+
+[Código do teste](../../tests/ViaCepLogger.Tests/ViaCepContractAndUnitTests.cs)
 
 ## Falha externa não é CEP inexistente
 
@@ -548,3 +537,5 @@ Se você entender isso e aplicar no seu projeto, já está anos-luz à frente da
 - [Structured Logging - Best Practices](https://stackify.com/what-is-structured-logging-and-why-developers-need-it/)
 - [.NET Logging - Microsoft Docs](https://learn.microsoft.com/en-us/dotnet/core/extensions/logging)
 - [ViaCEP - API Pública](https://viacep.com.br/)
+
+Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

@@ -1,17 +1,25 @@
 # Liveness e readiness no ASP.NET Core
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Uma API mínima expõe dois health checks. O laboratório sobe a API e uma dependência HTTP local via Docker Compose e permite simular uma indisponibilidade.
 
 [Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md)
 
-## Execute com Docker Compose
+## Pré-requisitos obrigatórios
+
+- [Docker com Compose v2](https://docs.docker.com/compose/install/) para executar a API e a dependência.
+- [SDK do .NET 10](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0) para rodar a API fora dos containers ou executar os testes.
+- Opcional, [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) e [kubectl](https://kubernetes.io/pt-br/docs/tasks/tools/) para o exercício Kubernetes.
+
+## Início rápido com Docker Compose
 
 A partir desta pasta, suba a API e a dependência.
 
 ```bash
 docker compose up -d --build --wait
 curl -i http://localhost:19703/health/live
-curl -i http://localhost:19703/health/ready
+curl -i --fail --retry 10 --retry-delay 1 http://localhost:19703/health/ready
 ```
 
 As duas consultas retornam `200 OK` depois que a dependência começa a responder. Defina `HEALTH_LAB_PORT` ao executar o Compose caso a porta `19703` já esteja ocupada.
@@ -23,7 +31,7 @@ docker compose stop dependency
 curl -i http://localhost:19703/health/live
 curl -i http://localhost:19703/health/ready
 docker compose start dependency
-curl -i http://localhost:19703/health/ready
+curl -i --fail --retry 10 --retry-delay 1 http://localhost:19703/health/ready
 ```
 
 Durante a falha, `/health/live` permanece em `200` e `/health/ready` retorna `503 Service Unavailable`. A última requisição volta a responder `200` quando o Nginx se recupera. Repita a consulta se a dependência ainda estiver iniciando.
@@ -59,5 +67,7 @@ A variável `Dependency__HealthUrl` deve apontar para um endpoint HTTP acessíve
 Dependency__HealthUrl=http://127.0.0.1:19704/ \
   dotnet run --project src/HealthChecks.Api -- --urls http://127.0.0.1:19703
 ```
+
+Encerre os contêineres com `docker compose down`. Da pasta deste laboratório, execute `dotnet test ../tests/HealthChecks.Tests` para validar as sondas com uma dependência simulada.
 
 Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

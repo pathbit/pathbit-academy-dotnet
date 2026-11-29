@@ -1,5 +1,7 @@
 # Versionamento de API no ASP.NET Core
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Projeto de exemplo que mostra como manter duas versões de uma API no mesmo
 serviço: a **v1**, marcada como deprecada, e a **v2**, que traz mudanças que
 quebram contrato.
@@ -8,7 +10,7 @@ quebram contrato.
 
 ## Pré-requisitos
 
-- SDK do .NET 10. O `global.json` da solução seleciona a faixa instalada mais recente do SDK 10.0.
+- [SDK do .NET 10](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0). O `global.json` da solução seleciona a faixa instalada mais recente do SDK 10.0.
 
 ## Como executar
 

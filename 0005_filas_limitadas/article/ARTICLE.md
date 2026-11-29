@@ -1,5 +1,7 @@
 # Filas limitadas com Channels e BackgroundService no ASP.NET Core
 
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
+
 Imagine uma tela que pede a exportação de um catálogo. Preparar cada arquivo toma alguns segundos. Em uma segunda-feira, seis pessoas clicam quase ao mesmo tempo. Se o servidor acumular trabalho sem limite, o pico vira atraso, uso de memória e notificações que chegam tarde. Se a aplicação aceitar apenas o que consegue colocar na fila, o cliente já sabe quais solicitações deve acompanhar e quais pode tentar novamente depois.
 
 O laboratório reproduz esse comportamento com uma API .NET 10, uma fila em memória e um único consumidor. O trabalho é uma espera controlada que ajuda a enxergar o que costuma passar rápido demais no terminal.

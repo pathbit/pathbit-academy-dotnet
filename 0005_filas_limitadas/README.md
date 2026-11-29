@@ -1,5 +1,7 @@
 # Filas limitadas com Channels no ASP.NET Core
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Uma API enfileira tarefas simuladas em memória e sinaliza quando a capacidade se esgota. O laboratório funciona em um processo local sem broker, banco de dados ou credenciais.
 
 [Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md) · [Catálogo .NET](../README.md)

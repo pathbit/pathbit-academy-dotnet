@@ -23,6 +23,24 @@
   <Folder Name="/0006_output_cache/src/">
     <Project Path="0006_output_cache/src/CatalogCache.Api/CatalogCache.Api.csproj" />
   </Folder>
+  <Folder Name="/0007_cancelamento_http/src/">
+    <Project Path="0007_cancelamento_http/src/ReportTimeout.Api/ReportTimeout.Api.csproj" />
+  </Folder>
+  <Folder Name="/0008_limitacao_de_taxa/src/">
+    <Project Path="0008_limitacao_de_taxa/src/ReportRateLimit.Api/ReportRateLimit.Api.csproj" />
+  </Folder>
+  <Folder Name="/0009_validacao_minimal_apis/src/">
+    <Project Path="0009_validacao_minimal_apis/src/SubscriptionValidation.Api/SubscriptionValidation.Api.csproj" />
+  </Folder>
+  <Folder Name="/0010_idempotencia_http/src/">
+    <Project Path="0010_idempotencia_http/src/IdempotentOrders.Api/IdempotentOrders.Api.csproj" />
+  </Folder>
+  <Folder Name="/0011_concorrencia_com_etag/src/">
+    <Project Path="0011_concorrencia_com_etag/src/ConditionalTitle.Api/ConditionalTitle.Api.csproj" />
+  </Folder>
+  <Folder Name="/0012_outbox_transacional/src/">
+    <Project Path="0012_outbox_transacional/src/OrderOutbox/OrderOutbox.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HealthChecks.Tests/HealthChecks.Tests.csproj" />
     <Project Path="tests/ViaCepLogger.Tests/ViaCepLogger.Tests.csproj" />
@@ -30,5 +48,11 @@
     <Project Path="tests/ProblemDetails.Tests/ProblemDetails.Tests.csproj" />
     <Project Path="tests/BoundedJobs.Tests/BoundedJobs.Tests.csproj" />
     <Project Path="tests/CatalogCache.Tests/CatalogCache.Tests.csproj" />
+    <Project Path="tests/ReportTimeout.Tests/ReportTimeout.Tests.csproj" />
+    <Project Path="tests/ReportRateLimit.Tests/ReportRateLimit.Tests.csproj" />
+    <Project Path="tests/SubscriptionValidation.Tests/SubscriptionValidation.Tests.csproj" />
+    <Project Path="tests/IdempotentOrders.Tests/IdempotentOrders.Tests.csproj" />
+    <Project Path="tests/ConditionalTitle.Tests/ConditionalTitle.Tests.csproj" />
+    <Project Path="tests/OrderOutbox.Tests/OrderOutbox.Tests.csproj" />
   </Folder>
 </Solution>

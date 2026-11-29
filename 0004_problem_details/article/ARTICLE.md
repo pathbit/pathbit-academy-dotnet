@@ -1,5 +1,7 @@
 # Contratos de erro HTTP com Problem Details no ASP.NET Core
 
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
+
 Uma tela de checkout permite reservar teclados antes de confirmar a compra. Quando o cliente pede três unidades e restam duas, ela precisa informar a quantidade disponível e oferecer uma correção. Se o SKU veio vazio, a ação é outra. Se o estoque caiu, a pessoa precisa de um aviso temporário, e a equipe precisa conseguir investigar o erro.
 
 Quando o chamador lê só uma mensagem como `"Erro ao reservar"`, ele perde essas distinções. Um contrato baseado em código HTTP e Problem Details dá ao chamador campos que o ajudam a tomar uma decisão. Vamos percorrer cinco resultados de uma mesma API, observar como o ASP.NET Core produz cada resposta e ver onde o rastreamento entra.

@@ -1,6 +1,14 @@
 # Versionamento de API no ASP.NET Core
 
+[Português (Brasil)](ARTICLE.md) · [English](ARTICLE.en.md) · [Español](ARTICLE.es.md)
+
 Uma mudança de rota ou de tipo no JSON pode quebrar aplicações que já usam uma API. Neste laboratório, dois contratos convivem no mesmo serviço. O cliente escolhe a versão no caminho da requisição, e o Swagger mostra as operações disponíveis em cada uma.
+
+## Pré-requisitos obrigatórios
+
+[SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) · [curl](https://curl.se/download.html)
+
+[Instalação e configuração do laboratório](../README.md)
 
 ## Defina o contrato de cada versão
 
@@ -45,3 +53,27 @@ A depreciação mantém a v1 acessível e sinaliza a migração. Para planejar a
 O exemplo usa `Microsoft.AspNetCore.Mvc.Versioning` 5.1 para preservar o comportamento original do laboratório. Para novas APIs, a biblioteca é mantida como `Asp.Versioning.Mvc`. [Guia de migração do projeto API Versioning](https://github.com/dotnet/aspnet-api-versioning/wiki/Migration).
 
 [Instruções e tabela de rotas do exemplo](../README.md)
+
+## Show-Me-The-Code
+
+### Opção 1. Execute pelo guia do laboratório
+
+[Guia do laboratório](../README.md)
+
+### Opção 2. Reproduza o caso com o material do laboratório
+
+Confira o tipo de `document` e os cabeçalhos de versão nas duas rotas. [testes de contrato](../../tests/ApiVersioning.Tests)
+
+Na raiz do repositório
+
+```bash
+dotnet test tests/ApiVersioning.Tests
+```
+
+### Como conferir o resultado
+
+O mesmo cliente lê `document` como texto na v1 e como número na v2. O teste HTTP confere os cabeçalhos de versão e o `400` da v3. Abra também os dois documentos Swagger para ver quais rotas cada contrato anuncia.
+
+[Código do teste](../../tests/ApiVersioning.Tests/ApiVersioningHttpTests.cs)
+
+Developed with ❤️ by [Pathbit](https://www.pathbit.com.br/)

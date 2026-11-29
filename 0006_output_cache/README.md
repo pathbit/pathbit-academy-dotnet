@@ -1,5 +1,7 @@
 # Output caching com invalidação por tag no ASP.NET Core
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Uma API de catálogo reutiliza respostas HTTP e atualiza somente as representações afetadas quando o preço muda. O laboratório usa o cache em memória do ASP.NET Core e não precisa de credenciais.
 
 [Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md) · [Catálogo .NET](../README.md)

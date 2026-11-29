@@ -1,11 +1,13 @@
 # ViaCEP Logger API - Serilog + Seq Demo
 
+[Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 ## 📌 Sobre o Projeto
 
 API .NET que demonstra **logging estruturado** usando **Serilog** e **Seq**.
 A aplicação consome a API pública do ViaCEP para consultar endereços por CEP, registrando logs estruturados de todas as operações.
 
-[Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md)
+[Leia o artigo](article/ARTICLE.md) · [Artigo para LinkedIn](article/ARTICLE_LINKEDIN.md) · [Post para LinkedIn](article/POST_LINKEDIN.md) · [Solução de problemas de Serilog e Seq](../docs/TROUBLESHOOTING_SERILOG_SEQ.md)
 
 ### 🎯 Funcionalidades
 
@@ -22,24 +24,27 @@ A aplicação consome a API pública do ViaCEP para consultar endereços por CEP
 
 ### 📋 Pré-requisitos
 
-- SDK do .NET 10 para executar a API fora do Docker
-- Docker e Docker Compose (para o Seq)
-- VS Code com extensão REST Client (opcional, para usar arquivos .http)
+- [Docker Desktop ou Docker Engine com Compose v2](https://docs.docker.com/compose/install/) para executar o Seq.
+- [SDK do .NET 10](https://dotnet.microsoft.com/pt-br/download/dotnet/10.0) se preferir executar a API fora do container.
+- A API de demonstração consulta o ViaCEP pela internet. Os testes da solução usam respostas simuladas.
+- Opcional, [VS Code](https://code.visualstudio.com/download) com [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) para abrir os arquivos `.http`.
 
-### 🐳 1. Subir o stack de observabilidade
+### 🐳 1. Subir a API e o Seq com Docker Compose
 
 ```bash
 # Entrar na pasta do projeto
 cd 0001_serilog_seq_logging
 
 # Subir Seq + sidecar GELF + API
-cp .env.example .env  # edite usuário/senha antes de subir
+test -f .env || cp .env.example .env
+# Edite as credenciais em .env antes de subir.
 docker compose up -d --build --wait
 
 # Conferir os serviços
 docker compose ps
 ```
 
+- **API e Swagger**: <http://localhost:8080/>
 - **Seq (UI + ingestão HTTP)**: <http://localhost:5341>
 - **Sidecar GELF**: escuta em `udp://localhost:12201` (`pb-seq-gelf`)
 
@@ -50,12 +55,16 @@ Depois de gerar requisições, confira no Seq se os eventos chegam com o `tag` `
 > Dica: ao executar `dotnet run`, o Serilog ativa o sink HTTP automaticamente (`Seq__UseHttpIngestion=true`), então o sidecar só é necessário dentro de containers.
 
 
-### 🚀 2. Alternativa: executar a API fora do container
+### 🚀 2. Executar a API fora do container
 
-Escolha esta opção **ou** a API do compose. A API em container usa
-<http://localhost:8080>; o perfil local usa as URLs abaixo.
+Na pasta do capítulo, mantenha apenas o Seq em execução pelo Compose.
+A API local envia os eventos diretamente ao Seq por HTTP.
 
 ```bash
+test -f .env || cp .env.example .env
+# Edite as credenciais em .env antes de subir.
+docker compose up -d --wait seq
+
 # Restaurar dependências
 dotnet restore src/ViaCepLogger.Api/ViaCepLogger.Api.csproj
 
@@ -72,29 +81,31 @@ dotnet run --project src/ViaCepLogger.Api/ViaCepLogger.Api.csproj --launch-profi
 
 ## 🧪 Testando a API
 
-### 🎯 Opção 1: Arquivo .http (Recomendado)
+<a id="-opção-1-arquivo-http-recomendado"></a>
+
+### 🎯 Opção 1 - Arquivo .http (Recomendado)
 
 1. Abra `src/ViaCepLogger.Api/ViaCepLogger.Api.http` no VS Code
-2. Clique em **"Send Request"** acima de cada endpoint
-3. Veja as respostas em tempo real
+2. Ajuste `ViaCepLoggerApiBaseUrl` para a porta usada. O arquivo começa na porta `5001` do perfil local. Para o Compose, use `8080`.
+3. Clique em **"Send Request"** acima do endpoint que deseja testar.
 
-### 🎯 Opção 2: cURL
+<a id="-opção-2-curl"></a>
+
+### 🎯 Opção 2 - cURL
 
 ```bash
-# Health check
-curl http://localhost:5001/api/cep/health
+# Use 8080 para Docker Compose ou 5001 para o perfil local
+api_url=http://localhost:8080
 
-# CEP válido (São Paulo - Centro)
-curl http://localhost:5001/api/cep/01001000
-
-# CEP inválido (formato válido, mas não existe)
-curl http://localhost:5001/api/cep/00000000
-
-# CEP malformado (deve retornar 400)
-curl http://localhost:5001/api/cep/abc123
+curl -i "$api_url/api/cep/health"
+curl -i "$api_url/api/cep/01001000"  # CEP válido (200)
+curl -i "$api_url/api/cep/00000000"  # CEP bem formado e inexistente (404)
+curl -i "$api_url/api/cep/abc123"   # CEP malformado (400)
 ```
 
-### 🎯 Opção 3: Swagger UI
+<a id="-opção-3-swagger-ui"></a>
+
+### 🎯 Opção 3 - Swagger UI
 
 1. Abra <http://localhost:5001/> para a API local ou <http://localhost:8080/> para o Compose.
 2. Teste os endpoints diretamente na interface

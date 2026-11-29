@@ -1,11 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
+using Serilog.Extensions.Logging;
 using ViaCepLogger.Api.Controllers;
 using ViaCepLogger.Api.Models;
 using ViaCepLogger.Api.Services;
@@ -15,6 +21,13 @@ namespace ViaCepLogger.Tests;
 
 public class ViaCepContractAndUnitTests
 {
+    private sealed class RecordingSink : ILogEventSink
+    {
+        public List<LogEvent> Events { get; } = new();
+
+        public void Emit(LogEvent logEvent) => Events.Add(logEvent);
+    }
+
     private sealed class StubHttpMessageHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, HttpResponseMessage> _responder;
@@ -36,6 +49,27 @@ public class ViaCepContractAndUnitTests
         var service = new ViaCepService(httpClient, NullLogger<ViaCepService>.Instance);
         var controller = new CepController(service, NullLogger<CepController>.Instance);
         return (controller, service);
+    }
+
+    [Fact]
+    public async Task SuccessfulLookupEmitsSearchableCepCityAndState()
+    {
+        var sink = new RecordingSink();
+        using var serilog = new LoggerConfiguration().WriteTo.Sink(sink).CreateLogger();
+        using var factory = new SerilogLoggerFactory(serilog);
+        using var client = new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"cep":"01001-000","localidade":"São Paulo","uf":"SP"}""")
+        }));
+        var service = new ViaCepService(client, factory.CreateLogger<ViaCepService>());
+
+        await service.GetAddressByCepAsync("01001000");
+
+        var completed = Assert.Single(sink.Events, entry => entry.Properties.ContainsKey("Cidade"));
+        Assert.Equal(LogEventLevel.Information, completed.Level);
+        Assert.Equal("01001000", Assert.IsType<ScalarValue>(completed.Properties["Cep"]).Value);
+        Assert.Equal("São Paulo", Assert.IsType<ScalarValue>(completed.Properties["Cidade"]).Value);
+        Assert.Equal("SP", Assert.IsType<ScalarValue>(completed.Properties["UF"]).Value);
     }
 
     [Fact]
